@@ -2,11 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createStartModel } from '../index.js'
 
-function fakeContext({ selection = { provider: 'p', model: 'm' }, llm } = {}) {
-  const services = new Map([
-    ['agentDefaultModel', { currentSelection: () => selection }],
-    ['llm', llm],
-  ])
+function fakeContext({ selection = { provider: 'p', model: 'm' }, llm, includeDefault = true } = {}) {
+  const services = new Map([['llm', llm]])
+  if (includeDefault) services.set('agentDefaultModel', { currentSelection: () => selection })
   return { get: name => services.get(name) }
 }
 
@@ -50,6 +48,50 @@ test('startModel uses the default selection, lowest effort and a bounded output'
   assert.equal(streamOptions.provider, 'p')
   assert.equal(streamOptions.model, 'm')
   assert.equal(streamOptions.sessionId, 'session-1')
+})
+
+test('startModel uses an explicit model selection without the default service', async () => {
+  let preparedConfig
+  let configureArgs
+  let streamOptions
+  const llm = {
+    async prepareCall(config, signal, configure) {
+      preparedConfig = config
+      const controls = configure({}, { reasoning: { efforts: [{ id: 'low' }, { id: 'high' }] } })
+      configureArgs = controls
+      return {
+        config: { ...config, ...controls },
+        stream(options) {
+          streamOptions = options
+          return (async function* () {
+            yield { type: 'text-delta', text: '评价' }
+            yield { type: 'finish', reason: { kind: 'stop' } }
+          })()
+        },
+      }
+    },
+  }
+  const startModel = createStartModel(fakeContext({ llm, includeDefault: false }))
+  const prepared = await startModel({
+    system: 'SYSTEM', user: 'USER', maxTokens: 320, sessionId: 'session-1',
+    model: { provider: 'chosen', model: 'custom' }, signal: new AbortController().signal,
+  })
+  assert.deepEqual(preparedConfig, { provider: 'chosen', model: 'custom' })
+  assert.equal(configureArgs.reasoningEffort, 'low')
+  assert.equal(prepared.key, 'chosen/custom')
+  const pieces = []
+  for await (const piece of prepared.stream()) pieces.push(piece)
+  assert.deepEqual(pieces, ['评价'])
+  assert.equal(streamOptions.provider, 'chosen')
+  assert.equal(streamOptions.model, 'custom')
+})
+
+test('startModel rejects a malformed explicit model selection', async () => {
+  const startModel = createStartModel(fakeContext({ llm: {}, includeDefault: false }))
+  await assert.rejects(
+    () => startModel({ system: 'S', user: 'U', maxTokens: 10, model: { provider: '', model: 'x' }, signal: new AbortController().signal }),
+    error => error.code === 'model_unavailable',
+  )
 })
 
 test('startModel surfaces a missing model service as model_unavailable', async () => {

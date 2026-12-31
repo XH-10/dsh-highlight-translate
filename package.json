@@ -42,7 +42,7 @@
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "check": "node --check index.js && node --check client.js && node --check lib/prompt.js && node --check lib/machine.js && node --check lib/route.js"
+    "check": "node --check index.js && node --check client.js && node --check lib/prompt.js && node --check lib/machine.js && node --check lib/model.js && node --check lib/route.js"
   },
   "engines": {
     "node": ">=22.14.0",

@@ -1,6 +1,7 @@
 /** Host half of Highlight Translate: one authenticated fetch route for selection translation. */
 
 import { translateMachine } from './lib/machine.js'
+import { parseModelSelection } from './lib/model.js'
 import { createCache, createHandler } from './lib/route.js'
 
 export const name = 'highlight-translate'
@@ -20,30 +21,38 @@ function codedError(code, message) {
 }
 
 /**
- * Build the model starter. The browser never chooses a provider or model:
- * this follows DSH's default selection and asks for the lowest reasoning
- * effort the model offers, so a short lookup stays quick and cheap.
+ * Build the model starter. An explicit provider/model from the request is
+ * used when present; otherwise this follows DSH's default selection. Either
+ * way it asks for the lowest reasoning effort the model offers, so a short
+ * lookup stays quick and cheap.
  * @param {object} ctx - host plugin context.
  * @returns {(input: object) => Promise<{key: string, stream: () => AsyncIterable<string>}>} starter.
  */
 export function createStartModel(ctx) {
-  return async function startModel({ system, user, maxTokens, sessionId, signal }) {
+  return async function startModel({ system, user, maxTokens, sessionId, model, signal }) {
     const llm = readService(ctx, 'llm')
-    const defaults = readService(ctx, 'agentDefaultModel')
-    if (llm === undefined || llm === null || typeof llm.prepareCall !== 'function'
-      || defaults === undefined || defaults === null || typeof defaults.currentSelection !== 'function') {
+    if (llm === undefined || llm === null || typeof llm.prepareCall !== 'function') {
       throw codedError('model_unavailable', 'Model service unavailable')
     }
     let selection
-    try {
-      selection = defaults.currentSelection()
-    } catch {
-      selection = undefined
-    }
-    if (selection === undefined || selection === null
-      || typeof selection.provider !== 'string' || selection.provider === ''
-      || typeof selection.model !== 'string' || selection.model === '') {
-      throw codedError('model_unavailable', 'No default model selected')
+    if (model !== undefined && model !== null) {
+      selection = parseModelSelection(model)
+      if (selection === null) throw codedError('model_unavailable', 'Invalid model selection')
+    } else {
+      const defaults = readService(ctx, 'agentDefaultModel')
+      if (defaults === undefined || defaults === null || typeof defaults.currentSelection !== 'function') {
+        throw codedError('model_unavailable', 'Model service unavailable')
+      }
+      try {
+        selection = defaults.currentSelection()
+      } catch {
+        selection = undefined
+      }
+      if (selection === undefined || selection === null
+        || typeof selection.provider !== 'string' || selection.provider === ''
+        || typeof selection.model !== 'string' || selection.model === '') {
+        throw codedError('model_unavailable', 'No default model selected')
+      }
     }
     let prepared
     try {

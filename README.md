@@ -2,9 +2,9 @@
 
 DeepSeek Harness 的划词翻译插件：选中文字，点“译”，弹窗给出译文；英文单词和短语会结合所在段落给出语境释义。
 
-- 模型翻：使用 DSH 默认模型。短词带上下文，其余只翻选区。
+- 模型翻：默认跟随当前会话模型，也可在设置里自选 DSH 模型目录中的其他模型。短词带上下文，其余只翻选区。
 - 机翻：Bing 优先，失败时回退 Google，不消耗模型 token。
-- 设置：可切换翻译方式，也可开启“划词后自动翻译”。
+- 设置：可切换翻译方式、选择模型，也可开启“划词后自动翻译”。
 
 ## 安装
 
@@ -29,29 +29,30 @@ dsh plugin --profile web add github:XH-10/dsh-highlight-translate
 1. 在对话中选中文字，点击 DSH 选区浮条里的“翻译”。
 2. 在其他可读文本（侧栏、设置页等）中选中文字，点击选区旁的“译”按钮。
 3. 点击弹窗外、按 `Esc` 或滚动页面可关闭。
-4. 在 **设置 → 划词翻译** 中切换翻译方式或开启自动翻译。
+4. 在 **设置 → 划词翻译** 中切换翻译方式、选择模型或开启自动翻译；悬停“翻译方式”旁的信息图标可查看两种方式的区别。
 
 ## 设置
 
 | 选项 | 默认 | 说明 |
 | --- | --- | --- |
-| 翻译方式 | 语境释义 | 语境释义使用 DSH 默认模型；仅译文使用 Bing/Google 机器翻译 |
+| 翻译方式 | 语境释义 | 语境释义调用模型；仅译文使用 Bing/Google 机器翻译 |
+| 模型 | 当前会话模型 | 语境释义使用的模型；默认跟随当前会话，也可自选 DSH 模型目录中的其他模型 |
 | 划词后自动翻译 | 关 | 关闭时先显示“译”按钮；开启后选中即请求 |
 
-“仅译文”走 Bing/Google 机器翻译，不经过模型；需要结合语境时用“语境释义”。设置保存在浏览器 `localStorage`，不同设备不共享。
+“仅译文”走 Bing/Google 机器翻译，不经过模型；需要结合语境时用“语境释义”。默认的“当前会话模型”只跟随会话的模型，推理强度仍取该模型支持的最低档。设置保存在浏览器 `localStorage`，不同设备不共享。
 
 ## 上下文与 token
 
 - 模型翻在“语境释义”模式下，只有英译中的单词或不超过 4 个词的短语会带上下文并生成一句语境释义。上下文取自选区所在段落（不足时向上取一层），围绕选区截取，最多 600 字符。
 - 整句、段落和中文选区只发送选区本身，不要求额外释义。
 - 每次只发一次独立模型请求：不带会话历史、系统提示、工具定义或附件；推理强度取模型支持的最低档。
-- 相同选区、上下文和方式在 10 分钟内命中内存缓存，不重复请求。
+- 相同选区、上下文、方式和模型在 10 分钟内命中内存缓存，不重复请求。
 - 机翻模式只把选区发送到 Bing，失败时再试 Google。
 - 选中文本最多 2000 字符。
 
 ## 隐私
 
-- 不读取会话日志，不保存选中的文本或译文；唯一的持久数据是浏览器 `localStorage` 中的两个设置项。
+- 不读取会话日志，不保存选中的文本或译文；唯一的持久数据是浏览器 `localStorage` 中的设置（翻译方式、模型、自动翻译开关）。
 - 模型请求发往你在 DSH 中配置的模型提供方；机翻请求发往 Bing/Google 的公开翻译端点。
 - 历史、追问、引用、截图、语音、朗读、附件、悬浮胶囊均未包含。
 
@@ -81,7 +82,7 @@ npm run check
 
 ## English
 
-Highlight Translate adds select-to-translate to DeepSeek Harness. Select text and click Translate in DSH's selection pill (or the small floating button outside the conversation); English words and short phrases get a context-aware explanation from your default DSH model, while everything else is translated. Switch to machine translation (Bing, then Google) in **Settings → Translate**. The plugin sends only the selection, plus up to 600 characters of nearby text for short English selections; it never reads the session log or stores translations. Install via **Plugins → Add plugin** or `dsh plugin --profile web add github:XH-10/dsh-highlight-translate`. Targets DSH 0.4.0-rc.2 Desktop.
+Highlight Translate adds select-to-translate to DeepSeek Harness. Select text and click Translate in DSH's selection pill (or the small floating button outside the conversation); English words and short phrases get a context-aware explanation from your current session model (or another model picked in Settings), while everything else is translated. Switch to machine translation (Bing, then Google) in **Settings → Translate**. The plugin sends only the selection, plus up to 600 characters of nearby text for short English selections; it never reads the session log or stores translations. Install via **Plugins → Add plugin** or `dsh plugin --profile web add github:XH-10/dsh-highlight-translate`. Targets DSH 0.4.0-rc.2 Desktop.
 
 ## License
 

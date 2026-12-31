@@ -34,6 +34,13 @@ window.__ModuleLoader__.load({
       'settings.mode': 'Translation',
       'settings.modeContext': 'In context',
       'settings.modeTranslate': 'Translation only',
+      'settings.modeHelp': 'About translation modes',
+      'settings.modeHelpText': 'In context: AI translates with nearby context; short English words and phrases also get a one-sentence Chinese explanation.\nTranslation only: Bing / Google machine translation returns the translation without calling a model.',
+      'settings.model': 'Model',
+      'settings.modelSession': 'Current session model',
+      'settings.modelLoading': 'Loading models…',
+      'settings.modelError': 'Model list unavailable',
+      'settings.modelUnavailable': 'unavailable',
       'settings.auto': 'Translate on selection',
       'button.label': 'Translate selection',
       'button.glyph': 'A',
@@ -52,6 +59,13 @@ window.__ModuleLoader__.load({
       'settings.mode': '翻译方式',
       'settings.modeContext': '语境释义',
       'settings.modeTranslate': '仅译文',
+      'settings.modeHelp': '翻译方式说明',
+      'settings.modeHelpText': '语境释义：由 AI 结合上下文翻译；英文单词或短语会附一句中文语境解释。\n仅译文：使用 Bing / Google 机器翻译，只返回译文，不调用模型。',
+      'settings.model': '模型',
+      'settings.modelSession': '当前会话模型',
+      'settings.modelLoading': '正在加载模型…',
+      'settings.modelError': '暂时无法获取模型列表',
+      'settings.modelUnavailable': '不可用',
       'settings.auto': '划词后自动翻译',
       'button.label': '翻译所选文字',
       'button.glyph': '译',
@@ -96,15 +110,24 @@ window.__ModuleLoader__.load({
       .ht-row{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px 0;border-bottom:0.5px solid var(--dsw-alias-border-l2,rgba(0,0,0,.08));}
       .ht-row:last-child{border-bottom:none;}
       .ht-row-label{font-size:14px;line-height:20px;}
+      .ht-label-wrap{position:relative;display:inline-flex;align-items:center;gap:2px;min-width:0;}
+      .ht-info-wrap{display:inline-flex;}
+      .ht-info-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;padding:0;border:0;border-radius:var(--dsw-radius-sm,6px);background:none;color:var(--dsw-alias-label-tertiary,#8a8f9a);cursor:pointer;}
+      .ht-info-btn:hover,.ht-info-btn[aria-expanded="true"]{background:var(--dsw-alias-bg-layer-4,var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.05)));color:var(--dsw-alias-label-secondary,#5b6470);}
+      .ht-tooltip{position:absolute;left:0;top:calc(100% + 8px);z-index:60;box-sizing:border-box;width:max-content;max-width:min(320px,calc(100vw - 64px));padding:8px 10px;border-radius:8px;background:var(--dsw-alias-tooltip-bg,#2f343c);color:var(--dsw-alias-tooltip-label,#fff);font-size:13px;line-height:20px;white-space:pre-line;box-shadow:var(--dsw-elevation-prominent,0 8px 24px rgba(0,0,0,.18));pointer-events:none;}
       .ht-segment{display:inline-flex;align-items:center;gap:2px;padding:2px;border:0.5px solid var(--dsw-alias-border-l3,rgba(0,0,0,.14));border-radius:9px;background:var(--dsw-alias-bg-layer-3,var(--dsw-alias-bg-module-platform,#f1f3f5));}
       .ht-segment-btn{appearance:none;border:0;padding:4px 12px;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary,#5b6470);font:inherit;font-size:13px;line-height:20px;white-space:nowrap;cursor:pointer;}
       .ht-segment-btn[aria-pressed="true"]{background:var(--dsw-alias-bg-overlay,var(--dsw-alias-bg-layer-1,#fff));color:var(--dsw-alias-label-primary,#1f2328);font-weight:500;box-shadow:0 0.5px 2px rgba(0,0,0,.12);}
-      .ht-segment-btn:focus-visible,.ht-switch:focus-visible,.ht-close:focus-visible,.ht-retry:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#2f6fed));outline-offset:2px;}
+      .ht-segment-btn:focus-visible,.ht-info-btn:focus-visible,.ht-select:focus-visible,.ht-switch:focus-visible,.ht-close:focus-visible,.ht-retry:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#2f6fed));outline-offset:2px;}
+      .ht-select-wrap{position:relative;display:inline-flex;align-items:center;flex:0 1 auto;min-width:0;}
+      .ht-select{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:280px;max-width:100%;height:34px;padding:0 32px 0 12px;border:0.5px solid var(--dsw-alias-border-l3,rgba(0,0,0,.14));border-radius:9px;background:var(--dsw-alias-bg-layer-3,var(--dsw-alias-bg-module-platform,#f3f4f6));color:var(--dsw-alias-label-primary,#1f2328);font:inherit;font-size:13px;line-height:20px;text-overflow:ellipsis;cursor:pointer;}
+      .ht-select:hover{background:var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-4,#eceef1));}
+      .ht-chevron{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:inline-flex;pointer-events:none;color:var(--dsw-alias-label-tertiary,#8a8f9a);}
       .ht-switch{box-sizing:border-box;position:relative;flex:0 0 auto;width:36px;height:20px;padding:2px;border:0;border-radius:999px;background:var(--dsw-alias-border-l3,#d0d5dd);cursor:pointer;}
       .ht-switch[aria-checked="true"]{background:var(--dsw-alias-brand-primary,#2f6fed);}
       .ht-thumb{display:block;width:16px;height:16px;border-radius:50%;background:var(--dsw-alias-switch-thumb,#fff);transition:transform .12s ease;}
       .ht-switch[aria-checked="true"] .ht-thumb{transform:translateX(16px);}
-      @media (max-width:520px){.ht-row{flex-wrap:wrap;gap:10px;}}
+      @media (max-width:520px){.ht-row{flex-wrap:wrap;gap:10px;}.ht-select-wrap{width:100%;}.ht-select{width:100%;}}
       @media (prefers-reduced-motion:reduce){.ht-panel{animation:none}.ht-trigger,.ht-thumb{transition:none}.ht-dots span{animation:none;opacity:.6}}
     `
 
@@ -177,9 +200,217 @@ window.__ModuleLoader__.load({
       }
     }
 
+    function readService(ctx, key) {
+      try {
+        return ctx.get(key)
+      } catch {
+        return undefined
+      }
+    }
+
+    const MODEL_SESSION = 'session'
+
+    function normalizeModel(value) {
+      if (value === null || typeof value !== 'object' || Array.isArray(value)) return null
+      const provider = typeof value.provider === 'string' ? value.provider.trim() : ''
+      const model = typeof value.model === 'string' ? value.model.trim() : ''
+      if (provider === '' || provider.length > 128 || model === '' || model.length > 256) return null
+      return { provider, model }
+    }
+
+    function modelKey(value) {
+      const model = normalizeModel(value)
+      return model === null ? '' : JSON.stringify([model.provider, model.model])
+    }
+
+    function parseModelValue(value) {
+      if (typeof value !== 'string' || value === MODEL_SESSION) return null
+      try {
+        const pair = JSON.parse(value)
+        return Array.isArray(pair) ? normalizeModel({ provider: pair[0], model: pair[1] }) : null
+      } catch {
+        return null
+      }
+    }
+
+    function findCatalogModel(groups, selection) {
+      const wanted = normalizeModel(selection)
+      if (wanted === null || !Array.isArray(groups)) return null
+      for (const group of groups) {
+        if (group === null || typeof group !== 'object' || group.id !== wanted.provider || !Array.isArray(group.models)) continue
+        for (const model of group.models) {
+          if (model !== null && typeof model === 'object' && model.id === wanted.model) return { group, model }
+        }
+      }
+      return null
+    }
+
+    function createModelSource() {
+      const store = createStore({ sessionId: null, sessionModel: null, groups: [], status: 'idle', error: null })
+      let ctx = null
+      let attached = false
+      let catalogAttached = false
+      let sessionAttached = false
+      let disposeFns = []
+      let catalog = null
+      let catalogStatus = 'idle'
+      let catalogError = null
+      let projected = null
+      let currentSessionId = null
+
+      const publish = () => {
+        const fallback = normalizeModel(catalog?.default)
+        const sessionModel = normalizeModel(projected?.next) ?? fallback
+        store.set({
+          sessionId: currentSessionId,
+          sessionModel,
+          groups: Array.isArray(catalog?.groups) ? catalog.groups : [],
+          status: catalogStatus,
+          error: catalogError,
+        })
+      }
+
+      const attachCatalog = () => {
+        if (catalogAttached || ctx === null) return catalogAttached
+        const directories = readService(ctx, 'modelDirectories')
+        const state = directories?.catalogState
+        if (state === undefined || state === null || typeof state.getSnapshot !== 'function') return false
+        catalogAttached = true
+        const readState = () => {
+          try {
+            const snapshot = state.getSnapshot()
+            catalog = snapshot?.value ?? null
+            catalogStatus = typeof snapshot?.status === 'string' ? snapshot.status : 'idle'
+            catalogError = typeof snapshot?.error === 'string' ? snapshot.error : null
+          } catch {
+            catalog = null
+            catalogStatus = 'error'
+            catalogError = 'catalog_unavailable'
+          }
+          publish()
+        }
+        readState()
+        if (typeof state.subscribe === 'function') {
+          try {
+            const unsubscribe = state.subscribe(readState)
+            if (typeof unsubscribe === 'function') disposeFns.push(unsubscribe)
+          } catch {}
+        }
+        try {
+          if (typeof directories.readCatalog === 'function') {
+            const pending = directories.readCatalog()
+            if (pending !== null && typeof pending?.catch === 'function') pending.catch(() => {})
+          }
+        } catch {}
+        return true
+      }
+
+      const attachSession = () => {
+        if (sessionAttached || ctx === null) return sessionAttached
+        const current = readService(ctx, 'uiSession')?.adapter?.current
+        if (current === undefined || current === null
+          || typeof current.getSnapshot !== 'function' || typeof current.subscribe !== 'function') return false
+        sessionAttached = true
+        let releaseProjection = null
+        const stopProjection = () => {
+          const release = releaseProjection
+          releaseProjection = null
+          if (typeof release === 'function') {
+            try { release() } catch {}
+          }
+        }
+        const readSession = () => {
+          stopProjection()
+          projected = null
+          currentSessionId = null
+          let binding = null
+          try { binding = current.getSnapshot() } catch {}
+          if (typeof binding?.key === 'string' && binding.key !== '') {
+            currentSessionId = binding.key
+            try {
+              const face = binding?.keyedHooks?.projection?.('modelSelection')
+              if (face !== undefined && face !== null && typeof face.getSnapshot === 'function') {
+                const readProjection = () => {
+                  try { projected = face.getSnapshot() } catch { projected = null }
+                  publish()
+                }
+                readProjection()
+                if (typeof face.subscribe === 'function') {
+                  const release = face.subscribe(readProjection)
+                  if (typeof release === 'function') releaseProjection = release
+                }
+              }
+            } catch {}
+          }
+          publish()
+        }
+        readSession()
+        let unsubscribeCurrent = null
+        try {
+          const release = current.subscribe(readSession)
+          if (typeof release === 'function') unsubscribeCurrent = release
+        } catch {}
+        disposeFns.push(() => {
+          if (typeof unsubscribeCurrent === 'function') {
+            try { unsubscribeCurrent() } catch {}
+          }
+          stopProjection()
+        })
+        return true
+      }
+
+      return {
+        get: store.get,
+        subscribe: store.subscribe,
+        start(nextCtx) {
+          if (attached) return () => {}
+          attached = true
+          ctx = nextCtx
+          catalogAttached = false
+          sessionAttached = false
+          disposeFns = []
+          attachCatalog()
+          attachSession()
+          return () => {
+            attached = false
+            for (const dispose of disposeFns.splice(0)) {
+              try { dispose() } catch {}
+            }
+            catalogAttached = false
+            sessionAttached = false
+            ctx = null
+            catalog = null
+            catalogStatus = 'idle'
+            catalogError = null
+            projected = null
+            currentSessionId = null
+            publish()
+          }
+        },
+        ensure() {
+          if (!attached || ctx === null) return
+          if (!catalogAttached) attachCatalog()
+          if (!sessionAttached) attachSession()
+          if (!catalogAttached) return
+          const directories = readService(ctx, 'modelDirectories')
+          try {
+            const pending = catalogStatus === 'error'
+              ? (typeof directories?.refreshCatalog === 'function' ? directories.refreshCatalog() : undefined)
+              : (typeof directories?.readCatalog === 'function' ? directories.readCatalog() : undefined)
+            if (pending !== null && typeof pending?.catch === 'function') pending.catch(() => {})
+          } catch {}
+        },
+        resolveModel(preferred) {
+          const chosen = normalizeModel(preferred)
+          if (chosen !== null) return chosen
+          return normalizeModel(store.get().sessionModel)
+        },
+      }
+    }
+
     function createPrefs() {
       let loaded = false
-      let state = { mode: 'context', auto: false }
+      let state = { mode: 'context', auto: false, model: null }
       const listeners = new Set()
       const load = () => {
         if (loaded) return
@@ -191,6 +422,7 @@ window.__ModuleLoader__.load({
           state = {
             mode: parsed?.mode === 'translate' ? 'translate' : 'context',
             auto: parsed?.auto === true,
+            model: normalizeModel(parsed?.model),
           }
         } catch {}
       }
@@ -284,9 +516,10 @@ window.__ModuleLoader__.load({
 
     const store = createStore({
       phase: 'idle', anchor: null, panel: null, text: '', context: '',
-      mode: 'context', status: 'idle', output: '', error: '',
+      mode: 'context', model: null, status: 'idle', output: '', error: '',
     })
     const prefs = createPrefs()
+    const models = createModelSource()
 
     const controller = {
       connected: false,
@@ -382,7 +615,7 @@ window.__ModuleLoader__.load({
           this.sessionId = null
           this.connected = false
           this.abort()
-          store.set({ phase: 'idle', anchor: null, panel: null, text: '', context: '', mode: 'context', status: 'idle', output: '', error: '' })
+          store.set({ phase: 'idle', anchor: null, panel: null, text: '', context: '', mode: 'context', model: null, status: 'idle', output: '', error: '' })
         }
       },
 
@@ -415,6 +648,7 @@ window.__ModuleLoader__.load({
             text: selection.text,
             context,
             mode: prefs.get().mode,
+            model: models.resolveModel(prefs.get().model),
             anchorRect,
           })
           return
@@ -454,6 +688,7 @@ window.__ModuleLoader__.load({
           text: state.text,
           context: state.context,
           mode: prefs.get().mode,
+          model: models.resolveModel(prefs.get().model),
           anchorRect: {
             left: state.anchor.left,
             top: state.anchor.top,
@@ -471,7 +706,8 @@ window.__ModuleLoader__.load({
         const tooLong = input.text.length > MAX_TEXT
         store.set({
           phase: 'panel', anchor: null, panel, text: input.text, context: input.context,
-          mode: input.mode, status: tooLong ? 'error' : 'loading', output: '', error: tooLong ? 'too_long' : '',
+          mode: input.mode, model: input.model ?? null,
+          status: tooLong ? 'error' : 'loading', output: '', error: tooLong ? 'too_long' : '',
         })
         if (tooLong) return
         const abortController = new AbortController()
@@ -490,6 +726,7 @@ window.__ModuleLoader__.load({
               text: state.text,
               context: state.mode === 'context' ? state.context : '',
               ...(this.sessionId === null ? {} : { sessionId: this.sessionId }),
+              ...(state.model === null ? {} : { model: state.model }),
             }),
             signal: abortController.signal,
           })
@@ -551,7 +788,7 @@ window.__ModuleLoader__.load({
         this.clearTriggerTimer()
         this.abort()
         if (store.get().phase !== 'idle') {
-          store.set({ phase: 'idle', anchor: null, panel: null, text: '', context: '', mode: 'context', status: 'idle', output: '', error: '' })
+          store.set({ phase: 'idle', anchor: null, panel: null, text: '', context: '', mode: 'context', model: null, status: 'idle', output: '', error: '' })
         }
       },
 
@@ -577,6 +814,42 @@ window.__ModuleLoader__.load({
     function CloseGlyph() {
       return h('svg', { width: 14, height: 14, viewBox: '0 0 14 14', fill: 'none', 'aria-hidden': true },
         h('path', { d: 'M3 3l8 8M11 3l-8 8', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' }))
+    }
+
+    function InfoGlyph() {
+      return h('svg', { width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
+        h('circle', { cx: 8, cy: 8, r: 6.25, stroke: 'currentColor', strokeWidth: 1.5 }),
+        h('circle', { cx: 8, cy: 5, r: 0.95, fill: 'currentColor' }),
+        h('path', { d: 'M8 7.1v3.4', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }))
+    }
+
+    function ChevronGlyph() {
+      return h('svg', { width: 12, height: 12, viewBox: '0 0 12 12', fill: 'none', 'aria-hidden': true },
+        h('path', { d: 'M2.5 4.5 6 8l3.5-3.5', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round' }))
+    }
+
+    function InfoTip({ label, content }) {
+      const [open, setOpen] = React.useState(false)
+      const tipId = React.useId()
+      return h('span', {
+        className: 'ht-info-wrap',
+        onMouseEnter: () => setOpen(true),
+        onMouseLeave: () => setOpen(false),
+      },
+        h('button', {
+          type: 'button', className: 'ht-info-btn', 'aria-label': label,
+          'aria-expanded': open, 'aria-describedby': open ? tipId : undefined,
+          onClick: () => setOpen(value => !value),
+          onFocus: () => setOpen(true),
+          onBlur: () => setOpen(false),
+          onKeyDown: (event) => {
+            if (event.key !== 'Escape') return
+            event.preventDefault()
+            event.stopPropagation()
+            setOpen(false)
+          },
+        }, h(InfoGlyph)),
+        open ? h('span', { id: tipId, role: 'tooltip', className: 'ht-tooltip' }, content) : null)
     }
 
     function TranslationPanel({ state, t }) {
@@ -650,6 +923,7 @@ window.__ModuleLoader__.load({
           text,
           context,
           mode: prefs.get().mode,
+          model: models.resolveModel(prefs.get().model),
           anchorRect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom },
         })
       }
@@ -682,15 +956,55 @@ window.__ModuleLoader__.load({
     function SettingsPage(props) {
       const t = labeler(props)
       const state = React.useSyncExternalStore(prefs.subscribe, prefs.get, prefs.get)
+      const modelState = React.useSyncExternalStore(models.subscribe, models.get, models.get)
+      React.useEffect(() => { models.ensure() }, [])
       const id = React.useId()
       const modeLabel = id + '-mode'
+      const modelId = id + '-model'
       const autoLabel = id + '-auto'
+      const groups = Array.isArray(modelState.groups) ? modelState.groups : []
+      const sessionModel = normalizeModel(modelState.sessionModel)
+      const sessionFound = findCatalogModel(groups, sessionModel)
+      let sessionLabel = t('settings.modelSession')
+      if (sessionModel !== null) {
+        const sessionName = sessionFound !== null
+          ? (sessionFound.model.name || sessionFound.model.id)
+          : `${sessionModel.provider}/${sessionModel.model}`
+        sessionLabel += ` · ${sessionName}`
+      }
+      const savedModel = normalizeModel(state.model)
+      const options = [h('option', { key: 'session', value: MODEL_SESSION }, sessionLabel)]
+      if (savedModel !== null && findCatalogModel(groups, savedModel) === null) {
+        options.push(h('option', { key: 'saved', value: modelKey(savedModel) },
+          `${savedModel.provider} / ${savedModel.model} · ${t('settings.modelUnavailable')}`))
+      }
+      for (const group of groups) {
+        if (group === null || typeof group !== 'object' || !Array.isArray(group.models)) continue
+        const providerId = typeof group.id === 'string' ? group.id : ''
+        const entries = group.models
+          .filter(model => model !== null && typeof model === 'object' && typeof model.id === 'string' && model.id !== '')
+          .map(model => h('option', { key: `${providerId}/${model.id}`, value: modelKey({ provider: providerId, model: model.id }) },
+            typeof model.name === 'string' && model.name !== '' ? model.name : model.id))
+        if (providerId === '' || entries.length === 0) continue
+        options.push(h('optgroup', {
+          key: `provider:${providerId}`,
+          label: typeof group.name === 'string' && group.name !== '' ? group.name : providerId,
+        }, entries))
+      }
+      if (groups.length === 0) {
+        if (modelState.status === 'error') options.push(h('option', { key: 'error', disabled: true }, t('settings.modelError')))
+        else if (modelState.status === 'loading' || modelState.status === 'idle') {
+          options.push(h('option', { key: 'loading', disabled: true }, t('settings.modelLoading')))
+        }
+      }
       return h('div', { className: 'ht-settings', 'data-ht-ui': '' },
         h('style', null, CSS),
         h('h2', { className: 'ht-settings-title' }, t('settings.title')),
         h('div', { className: 'ht-card' },
           h('div', { className: 'ht-row' },
-            h('div', { className: 'ht-row-label', id: modeLabel }, t('settings.mode')),
+            h('div', { className: 'ht-label-wrap' },
+              h('div', { className: 'ht-row-label', id: modeLabel }, t('settings.mode')),
+              h(InfoTip, { label: t('settings.modeHelp'), content: t('settings.modeHelpText') })),
             h('div', { className: 'ht-segment', role: 'group', 'aria-labelledby': modeLabel },
               h('button', {
                 type: 'button', className: 'ht-segment-btn', 'aria-pressed': state.mode === 'context',
@@ -700,6 +1014,23 @@ window.__ModuleLoader__.load({
                 type: 'button', className: 'ht-segment-btn', 'aria-pressed': state.mode === 'translate',
                 onClick: () => prefs.set({ mode: 'translate' }),
               }, t('settings.modeTranslate')))),
+          h('div', { className: 'ht-row' },
+            h('label', { className: 'ht-row-label', htmlFor: modelId }, t('settings.model')),
+            h('span', { className: 'ht-select-wrap' },
+              h('select', {
+                id: modelId, className: 'ht-select',
+                value: savedModel === null ? MODEL_SESSION : modelKey(savedModel),
+                onChange: (event) => {
+                  const value = event.target.value
+                  if (value === MODEL_SESSION) {
+                    prefs.set({ model: null })
+                    return
+                  }
+                  const parsed = parseModelValue(value)
+                  if (parsed !== null) prefs.set({ model: parsed })
+                },
+              }, options),
+              h('span', { className: 'ht-chevron', 'aria-hidden': true }, h(ChevronGlyph)))),
           h('div', { className: 'ht-row' },
             h('div', { className: 'ht-row-label', id: autoLabel }, t('settings.auto')),
             h('button', {
@@ -725,6 +1056,7 @@ window.__ModuleLoader__.load({
       const t = ctx.locale.bind(NS)
       ctx.effect(() => ctx.locale.register(NS, { en, zh }), 'highlight-translate: dictionaries')
       ctx.effect(() => controller.start(ctx), 'highlight-translate: selection')
+      ctx.effect(() => models.start(ctx), 'highlight-translate: models')
       ctx.slots.inject('shell.overlay', () => ctx.slots.register({
         name: 'shell.overlay', id: 'highlight-translate', order: 100, locale: NS,
       }, Overlay))
@@ -745,7 +1077,10 @@ window.__ModuleLoader__.load({
       name: 'highlight-translate',
       inject: ['slots', 'locale'],
       apply,
-      __test: { splitSections, contextWindow, panelPlacement, triggerPlacement },
+      __test: {
+        splitSections, contextWindow, panelPlacement, triggerPlacement,
+        normalizeModel, modelKey, parseModelValue, findCatalogModel, createModelSource,
+      },
     }
   },
 })

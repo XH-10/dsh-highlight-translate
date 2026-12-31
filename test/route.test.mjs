@@ -53,6 +53,31 @@ test('context mode streams the model answer and includes the context', async () 
   assert.equal(calls[0].sessionId, 'session-1')
 })
 
+test('an explicit model is forwarded and switching models bypasses the cache', async () => {
+  const calls = []
+  const handler = createHandler({ machine: async () => '', startModel: stubModel(calls) })
+  const base = { mode: 'context', text: 'bank', context: 'The river bank.' }
+  const first = { ...base, model: { provider: 'provider-a', model: 'model-one' } }
+  const second = { ...base, model: { provider: 'provider-b', model: 'model-two' } }
+  await (await handler(request(first))).text()
+  await (await handler(request(second))).text()
+  await (await handler(request(first))).text()
+  assert.equal(calls.length, 2)
+  assert.deepEqual(calls[0].model, { provider: 'provider-a', model: 'model-one' })
+  assert.deepEqual(calls[1].model, { provider: 'provider-b', model: 'model-two' })
+})
+
+test('a malformed model selection is rejected before calling an engine', async () => {
+  const calls = []
+  const handler = createHandler({ machine: async () => '', startModel: stubModel(calls) })
+  for (const model of [null, 'provider/model', {}, { provider: '', model: 'm' }, { provider: 'p', model: 42 }]) {
+    const response = await handler(request({ mode: 'context', text: 'bank', model }))
+    assert.equal(response.status, 400)
+    assert.deepEqual(await response.json(), { error: 'bad_request' })
+  }
+  assert.equal(calls.length, 0)
+})
+
 test('machine mode translates the selection and never touches the model or context', async () => {
   const machineCalls = []
   const modelCalls = []
