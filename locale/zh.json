@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Highlight Translate",
+    "description": "划词翻译：用模型结合上下文释义，或用 Bing/Google 仅译文字。在“设置 → 划词翻译”中切换方式，并可开启划词后自动翻译。"
+  }
+}

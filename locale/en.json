@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Highlight Translate",
+    "description": "Select text to translate it in context with a model, or translate it only with Bing/Google. Switch modes and enable translate-on-selection in Settings → Translate."
+  }
+}
