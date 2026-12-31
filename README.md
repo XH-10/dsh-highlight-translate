@@ -89,6 +89,17 @@ npm test
 npm run check
 ```
 
+## 发布
+
+维护者发布新版本：
+
+```sh
+npm run release -- patch
+git push origin main
+```
+
+推送 `main` 后，GitHub Actions 会运行测试；如果 `package.json` 的版本尚未发布到 npm，则自动发布并生成 provenance。流程使用 npm Trusted Publishing（OIDC），不需要保存 npm token。
+
 | 路径 | 作用 |
 | --- | --- |
 | `index.js` | Host 入口与本地路由 |
