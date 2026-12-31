@@ -8,21 +8,37 @@ DeepSeek Harness 的划词翻译插件：选中文字，点“译”，弹窗给
 
 ## 安装
 
-插件尚未发布到 npm，直接从 GitHub 安装。在 DSH 的 **Plugins** 页面点击 **Add plugin**，填入：
+### 从 npm 安装（推荐）
+
+插件发布到 npm 后，在 DSH 的 **Plugins → Add plugin** 输入：
+
+```text
+dsh-highlight-translate
+```
+
+或使用命令行（把 `desktop` 换成实际 profile 名）：
+
+```sh
+dsh plugin --profile desktop add dsh-highlight-translate
+```
+
+安装对话框的 **安装源 / Source** 选择 npm 官方源（`https://registry.npmjs.org/`）；无法直接访问 npm 时可选择中国大陆镜像源（`https://registry.npmmirror.com/`）。安装完成后点击“立即启用”。从 npm 安装的插件以后可在插件详情页检查更新。
+
+### 从 GitHub 安装
+
+在 **Plugins → Add plugin** 中直接填 GitHub 地址：
 
 ```text
 https://github.com/XH-10/dsh-highlight-translate
 ```
 
-或使用命令行（把 `web` 换成实际 profile 名）：
+或使用命令行：
 
 ```sh
-dsh plugin --profile web add github:XH-10/dsh-highlight-translate
+dsh plugin --profile desktop add github:XH-10/dsh-highlight-translate
 ```
 
-也可以在 **Add plugin** 中填写本地目录的绝对路径（开发时），或 `npm pack` 生成的 `.tgz` 路径。
-
-安装后在 **Plugins** 中启用，刷新页面后生效。
+开发时也可以在 **Add plugin** 中填写本地目录的绝对路径，或 `npm pack` 生成的 `.tgz` 路径。安装后若插件尚未启用，在 **Plugins** 中打开开关；未自动生效时刷新页面。
 
 ## 使用
 
