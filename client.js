@@ -36,7 +36,9 @@ window.__ModuleLoader__.load({
       'settings.modeTranslate': 'Translation only',
       'settings.modeHelp': 'About translation modes',
       'settings.modeHelpText': 'In context: AI translates with nearby context; short English words and phrases also get a one-sentence Chinese explanation.\nTranslation only: Bing / Google machine translation returns the translation without calling a model.',
-      'settings.model': 'Model',
+      'settings.model': 'Explanation model',
+      'settings.modelHelp': 'About the explanation model',
+      'settings.modelHelpText': 'Used only in “In context”; “Translation only” uses Bing / Google machine translation and does not call this model. Defaults to the current session model.',
       'settings.modelSession': 'Current session model',
       'settings.modelLoading': 'Loading models…',
       'settings.modelError': 'Model list unavailable',
@@ -61,7 +63,9 @@ window.__ModuleLoader__.load({
       'settings.modeTranslate': '仅译文',
       'settings.modeHelp': '翻译方式说明',
       'settings.modeHelpText': '语境释义：由 AI 结合上下文翻译；英文单词或短语会附一句中文语境解释。\n仅译文：使用 Bing / Google 机器翻译，只返回译文，不调用模型。',
-      'settings.model': '模型',
+      'settings.model': '释义模型',
+      'settings.modelHelp': '释义模型说明',
+      'settings.modelHelpText': '仅对“语境释义”生效；“仅译文”使用 Bing / Google 机器翻译，不调用这里选择的模型。默认跟随当前会话模型。',
       'settings.modelSession': '当前会话模型',
       'settings.modelLoading': '正在加载模型…',
       'settings.modelError': '暂时无法获取模型列表',
@@ -111,7 +115,7 @@ window.__ModuleLoader__.load({
       .ht-row:last-child{border-bottom:none;}
       .ht-row-label{font-size:14px;line-height:20px;}
       .ht-label-wrap{position:relative;display:inline-flex;align-items:center;gap:2px;min-width:0;}
-      .ht-info-wrap{display:inline-flex;}
+      .ht-info-wrap{display:inline-flex;transform:translateY(1px);}
       .ht-info-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;padding:0;border:0;border-radius:var(--dsw-radius-sm,6px);background:none;color:var(--dsw-alias-label-tertiary,#8a8f9a);cursor:pointer;}
       .ht-info-btn:hover,.ht-info-btn[aria-expanded="true"]{background:var(--dsw-alias-bg-layer-4,var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.05)));color:var(--dsw-alias-label-secondary,#5b6470);}
       .ht-tooltip{position:absolute;left:0;top:calc(100% + 8px);z-index:60;box-sizing:border-box;width:max-content;max-width:min(320px,calc(100vw - 64px));padding:8px 10px;border-radius:8px;background:var(--dsw-alias-tooltip-bg,#2f343c);color:var(--dsw-alias-tooltip-label,#fff);font-size:13px;line-height:20px;white-space:pre-line;box-shadow:var(--dsw-elevation-prominent,0 8px 24px rgba(0,0,0,.18));pointer-events:none;}
@@ -839,7 +843,6 @@ window.__ModuleLoader__.load({
         h('button', {
           type: 'button', className: 'ht-info-btn', 'aria-label': label,
           'aria-expanded': open, 'aria-describedby': open ? tipId : undefined,
-          onClick: () => setOpen(value => !value),
           onFocus: () => setOpen(true),
           onBlur: () => setOpen(false),
           onKeyDown: (event) => {
@@ -1015,7 +1018,9 @@ window.__ModuleLoader__.load({
                 onClick: () => prefs.set({ mode: 'translate' }),
               }, t('settings.modeTranslate')))),
           h('div', { className: 'ht-row' },
-            h('label', { className: 'ht-row-label', htmlFor: modelId }, t('settings.model')),
+            h('div', { className: 'ht-label-wrap' },
+              h('label', { className: 'ht-row-label', htmlFor: modelId }, t('settings.model')),
+              h(InfoTip, { label: t('settings.modelHelp'), content: t('settings.modelHelpText') })),
             h('span', { className: 'ht-select-wrap' },
               h('select', {
                 id: modelId, className: 'ht-select',
