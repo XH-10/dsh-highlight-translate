@@ -36,6 +36,19 @@ window.__ModuleLoader__.load({
       'settings.modeTranslate': 'Translation only',
       'settings.modeHelp': 'About translation modes',
       'settings.modeHelpText': 'In context: AI translates with nearby context; short English words and phrases also get a one-sentence Chinese explanation.\nTranslation only: Bing / Google machine translation returns the translation without calling a model.',
+      'settings.target': 'Target language',
+      'settings.targetAuto': 'Auto (Chinese ↔ English)',
+      'settings.targetZh': 'Chinese (Simplified)',
+      'settings.targetEn': 'English',
+      'settings.targetJa': 'Japanese',
+      'settings.targetKo': 'Korean',
+      'settings.targetFr': 'French',
+      'settings.targetDe': 'German',
+      'settings.targetEs': 'Spanish',
+      'settings.targetIt': 'Italian',
+      'settings.targetPt': 'Portuguese',
+      'settings.targetRu': 'Russian',
+      'settings.targetAr': 'Arabic',
       'settings.model': 'Explanation model',
       'settings.modelHelp': 'About the explanation model',
       'settings.modelHelpText': 'Used only in “In context”; “Translation only” uses Bing / Google machine translation and does not call this model. Defaults to the current session model.',
@@ -63,6 +76,19 @@ window.__ModuleLoader__.load({
       'settings.modeTranslate': '仅译文',
       'settings.modeHelp': '翻译方式说明',
       'settings.modeHelpText': '语境释义：由 AI 结合上下文翻译；英文单词或短语会附一句中文语境解释。\n仅译文：使用 Bing / Google 机器翻译，只返回译文，不调用模型。',
+      'settings.target': '目标语言',
+      'settings.targetAuto': '自动（中英互译）',
+      'settings.targetZh': '简体中文',
+      'settings.targetEn': 'English',
+      'settings.targetJa': '日本語',
+      'settings.targetKo': '한국어',
+      'settings.targetFr': 'Français',
+      'settings.targetDe': 'Deutsch',
+      'settings.targetEs': 'Español',
+      'settings.targetIt': 'Italiano',
+      'settings.targetPt': 'Português',
+      'settings.targetRu': 'Русский',
+      'settings.targetAr': 'العربية',
       'settings.model': '释义模型',
       'settings.modelHelp': '释义模型说明',
       'settings.modelHelpText': '仅对“语境释义”生效；“仅译文”使用 Bing / Google 机器翻译，不调用这里选择的模型。默认跟随当前会话模型。',
@@ -110,15 +136,15 @@ window.__ModuleLoader__.load({
       .ht-retry:hover{text-decoration:underline;}
       .ht-settings{display:flex;flex-direction:column;gap:20px;padding:8px 0;color:var(--dsw-alias-label-primary,#1f2328);}
       .ht-settings-title{margin:0;font-size:18px;line-height:28px;font-weight:500;}
-      .ht-card{min-width:0;padding:0 16px;border:0.5px solid var(--dsw-alias-settings-card-stroke,var(--dsw-alias-border-l2,rgba(0,0,0,.1)));border-radius:var(--dsw-radius-xl,16px);background:var(--dsw-alias-settings-card-fill,var(--dsw-alias-bg-layer-1,#fff));}
+      .ht-card{position:relative;min-width:0;padding:0 16px;border:0.5px solid var(--dsw-alias-settings-card-stroke,var(--dsw-alias-border-l2,rgba(0,0,0,.1)));border-radius:var(--dsw-radius-xl,16px);background:var(--dsw-alias-settings-card-fill,var(--dsw-alias-bg-layer-1,#fff));}
       .ht-row{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px 0;border-bottom:0.5px solid var(--dsw-alias-border-l2,rgba(0,0,0,.08));}
       .ht-row:last-child{border-bottom:none;}
       .ht-row-label{font-size:14px;line-height:20px;}
-      .ht-label-wrap{position:relative;display:inline-flex;align-items:center;gap:2px;min-width:0;}
-      .ht-info-wrap{display:inline-flex;transform:translateY(1px);}
-      .ht-info-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;padding:0;border:0;border-radius:var(--dsw-radius-sm,6px);background:none;color:var(--dsw-alias-label-tertiary,#8a8f9a);cursor:pointer;}
+      .ht-label-wrap{display:inline-flex;align-items:center;gap:2px;min-width:0;}
+      .ht-info-wrap{display:inline-flex;}
+      .ht-info-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;padding:0;border:0;border-radius:var(--dsw-radius-sm,6px);background:none;color:var(--dsw-alias-label-tertiary,#8a8f9a);cursor:pointer;transform:translateY(1px);}
       .ht-info-btn:hover,.ht-info-btn[aria-expanded="true"]{background:var(--dsw-alias-bg-layer-4,var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.05)));color:var(--dsw-alias-label-secondary,#5b6470);}
-      .ht-tooltip{position:absolute;left:0;top:calc(100% + 8px);z-index:60;box-sizing:border-box;width:max-content;max-width:min(320px,calc(100vw - 64px));padding:8px 10px;border-radius:8px;background:var(--dsw-alias-tooltip-bg,#2f343c);color:var(--dsw-alias-tooltip-label,#fff);font-size:13px;line-height:20px;white-space:pre-line;box-shadow:var(--dsw-elevation-prominent,0 8px 24px rgba(0,0,0,.18));pointer-events:none;}
+      .ht-tooltip{position:absolute;left:16px;top:calc(100% + 8px);z-index:60;box-sizing:border-box;width:max-content;max-width:min(320px,calc(100vw - 96px));padding:8px 10px;border-radius:8px;background:var(--dsw-alias-tooltip-bg,#2f343c);color:var(--dsw-alias-tooltip-label,#fff);font-size:13px;line-height:20px;white-space:pre-line;box-shadow:var(--dsw-elevation-prominent,0 8px 24px rgba(0,0,0,.18));pointer-events:none;}
       .ht-segment{display:inline-flex;align-items:center;gap:2px;padding:2px;border:0.5px solid var(--dsw-alias-border-l3,rgba(0,0,0,.14));border-radius:9px;background:var(--dsw-alias-bg-layer-3,var(--dsw-alias-bg-module-platform,#f1f3f5));}
       .ht-segment-btn{appearance:none;border:0;padding:4px 12px;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary,#5b6470);font:inherit;font-size:13px;line-height:20px;white-space:nowrap;cursor:pointer;}
       .ht-segment-btn[aria-pressed="true"]{background:var(--dsw-alias-bg-overlay,var(--dsw-alias-bg-layer-1,#fff));color:var(--dsw-alias-label-primary,#1f2328);font-weight:500;box-shadow:0 0.5px 2px rgba(0,0,0,.12);}
@@ -213,6 +239,20 @@ window.__ModuleLoader__.load({
     }
 
     const MODEL_SESSION = 'session'
+    const TARGET_OPTIONS = [
+      ['auto', 'settings.targetAuto'],
+      ['zh', 'settings.targetZh'],
+      ['en', 'settings.targetEn'],
+      ['ja', 'settings.targetJa'],
+      ['ko', 'settings.targetKo'],
+      ['fr', 'settings.targetFr'],
+      ['de', 'settings.targetDe'],
+      ['es', 'settings.targetEs'],
+      ['it', 'settings.targetIt'],
+      ['pt', 'settings.targetPt'],
+      ['ru', 'settings.targetRu'],
+      ['ar', 'settings.targetAr'],
+    ]
 
     function normalizeModel(value) {
       if (value === null || typeof value !== 'object' || Array.isArray(value)) return null
@@ -414,7 +454,7 @@ window.__ModuleLoader__.load({
 
     function createPrefs() {
       let loaded = false
-      let state = { mode: 'context', auto: false, model: null }
+      let state = { mode: 'context', auto: false, model: null, target: 'auto' }
       const listeners = new Set()
       const load = () => {
         if (loaded) return
@@ -427,6 +467,7 @@ window.__ModuleLoader__.load({
             mode: parsed?.mode === 'translate' ? 'translate' : 'context',
             auto: parsed?.auto === true,
             model: normalizeModel(parsed?.model),
+            target: TARGET_OPTIONS.some(option => option[0] === parsed?.target) ? parsed.target : 'auto',
           }
         } catch {}
       }
@@ -520,7 +561,7 @@ window.__ModuleLoader__.load({
 
     const store = createStore({
       phase: 'idle', anchor: null, panel: null, text: '', context: '',
-      mode: 'context', model: null, status: 'idle', output: '', error: '',
+      mode: 'context', model: null, target: 'auto', status: 'idle', output: '', error: '',
     })
     const prefs = createPrefs()
     const models = createModelSource()
@@ -619,7 +660,7 @@ window.__ModuleLoader__.load({
           this.sessionId = null
           this.connected = false
           this.abort()
-          store.set({ phase: 'idle', anchor: null, panel: null, text: '', context: '', mode: 'context', model: null, status: 'idle', output: '', error: '' })
+          store.set({ phase: 'idle', anchor: null, panel: null, text: '', context: '', mode: 'context', model: null, target: 'auto', status: 'idle', output: '', error: '' })
         }
       },
 
@@ -653,6 +694,7 @@ window.__ModuleLoader__.load({
             context,
             mode: prefs.get().mode,
             model: models.resolveModel(prefs.get().model),
+            target: prefs.get().target,
             anchorRect,
           })
           return
@@ -693,6 +735,7 @@ window.__ModuleLoader__.load({
           context: state.context,
           mode: prefs.get().mode,
           model: models.resolveModel(prefs.get().model),
+          target: prefs.get().target,
           anchorRect: {
             left: state.anchor.left,
             top: state.anchor.top,
@@ -710,7 +753,7 @@ window.__ModuleLoader__.load({
         const tooLong = input.text.length > MAX_TEXT
         store.set({
           phase: 'panel', anchor: null, panel, text: input.text, context: input.context,
-          mode: input.mode, model: input.model ?? null,
+          mode: input.mode, model: input.model ?? null, target: input.target ?? 'auto',
           status: tooLong ? 'error' : 'loading', output: '', error: tooLong ? 'too_long' : '',
         })
         if (tooLong) return
@@ -727,6 +770,7 @@ window.__ModuleLoader__.load({
             headers: { 'content-type': 'application/json', 'accept': 'application/x-ndjson' },
             body: JSON.stringify({
               mode: state.mode,
+              target: state.target,
               text: state.text,
               context: state.mode === 'context' ? state.context : '',
               ...(this.sessionId === null ? {} : { sessionId: this.sessionId }),
@@ -792,7 +836,7 @@ window.__ModuleLoader__.load({
         this.clearTriggerTimer()
         this.abort()
         if (store.get().phase !== 'idle') {
-          store.set({ phase: 'idle', anchor: null, panel: null, text: '', context: '', mode: 'context', model: null, status: 'idle', output: '', error: '' })
+          store.set({ phase: 'idle', anchor: null, panel: null, text: '', context: '', mode: 'context', model: null, target: 'auto', status: 'idle', output: '', error: '' })
         }
       },
 
@@ -927,6 +971,7 @@ window.__ModuleLoader__.load({
           context,
           mode: prefs.get().mode,
           model: models.resolveModel(prefs.get().model),
+          target: prefs.get().target,
           anchorRect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom },
         })
       }
@@ -963,6 +1008,7 @@ window.__ModuleLoader__.load({
       React.useEffect(() => { models.ensure() }, [])
       const id = React.useId()
       const modeLabel = id + '-mode'
+      const targetId = id + '-target'
       const modelId = id + '-model'
       const autoLabel = id + '-auto'
       const groups = Array.isArray(modelState.groups) ? modelState.groups : []
@@ -1017,6 +1063,14 @@ window.__ModuleLoader__.load({
                 type: 'button', className: 'ht-segment-btn', 'aria-pressed': state.mode === 'translate',
                 onClick: () => prefs.set({ mode: 'translate' }),
               }, t('settings.modeTranslate')))),
+          h('div', { className: 'ht-row' },
+            h('label', { className: 'ht-row-label', htmlFor: targetId }, t('settings.target')),
+            h('span', { className: 'ht-select-wrap' },
+              h('select', {
+                id: targetId, className: 'ht-select', value: state.target,
+                onChange: (event) => prefs.set({ target: event.target.value }),
+              }, TARGET_OPTIONS.map(option => h('option', { key: option[0], value: option[0] }, t(option[1])))),
+              h('span', { className: 'ht-chevron', 'aria-hidden': true }, h(ChevronGlyph)))),
           h('div', { className: 'ht-row' },
             h('div', { className: 'ht-label-wrap' },
               h('label', { className: 'ht-row-label', htmlFor: modelId }, t('settings.model')),

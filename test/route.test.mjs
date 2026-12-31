@@ -95,6 +95,41 @@ test('machine mode translates the selection and never touches the model or conte
   assert.deepEqual({ text: machineCalls[0].text, target: machineCalls[0].target }, { text: 'bank', target: 'zh' })
 })
 
+test('a requested target language reaches the machine engine', async () => {
+  const machineCalls = []
+  const handler = createHandler({
+    machine: async args => { machineCalls.push(args); return 'こんにちは' },
+    startModel: stubModel([]),
+  })
+  const response = await handler(request({ mode: 'translate', text: 'hello', target: 'ja' }))
+  const events = await eventsOf(response)
+  assert.equal(joined(events), 'こんにちは')
+  assert.equal(machineCalls[0].target, 'ja')
+})
+
+test('a requested target language reaches the model prompt', async () => {
+  const calls = []
+  const handler = createHandler({ machine: async () => '', startModel: stubModel(calls) })
+  await (await handler(request({ mode: 'context', text: '你好', target: 'ja' }))).text()
+  assert.equal(calls[0].target, 'ja')
+  assert.equal(calls[0].explain, false)
+  assert.match(calls[0].system, /Japanese/)
+  await (await handler(request({ mode: 'context', text: 'hello', target: 'auto' }))).text()
+  assert.equal(calls[1].target, 'zh')
+  assert.equal(calls[1].explain, true)
+})
+
+test('an invalid target language is rejected before calling an engine', async () => {
+  const calls = []
+  const handler = createHandler({ machine: async () => 'x', startModel: stubModel(calls) })
+  for (const target of ['', 'xx', 'zh-CN', null, 42]) {
+    const response = await handler(request({ mode: 'translate', text: 'hello', target }))
+    assert.equal(response.status, 400)
+    assert.deepEqual(await response.json(), { error: 'bad_request' })
+  }
+  assert.equal(calls.length, 0)
+})
+
 test('a sentence in context mode sends no context and asks for translation only', async () => {
   const calls = []
   const handler = createHandler({ machine: async () => '', startModel: stubModel(calls) })

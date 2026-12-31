@@ -31,6 +31,19 @@ test('falls back to Google when Bing fails', async () => {
   assert.match(calls[1], /translate\.googleapis\.com/)
 })
 
+test('an explicit target language uses matching Bing and Google tags', async () => {
+  const calls = []
+  const fetchImpl = async (url, init) => {
+    calls.push({ url: String(url), body: typeof init?.body === 'string' ? init.body : '' })
+    if (String(url).includes('microsoft')) return new Response('nope', { status: 503 })
+    return Response.json([[['こんにちは', 'hello']], null, 'en'])
+  }
+  const out = await translateMachine({ text: 'hello', target: 'ja', fetchImpl })
+  assert.equal(out, 'こんにちは')
+  assert.match(calls[0].url, /[?&]to=ja(?:&|$)/)
+  assert.match(calls[1].body, /(?:^|&)tl=ja(?:&|$)/)
+})
+
 test('both providers failing surfaces machine_failed', async () => {
   const fetchImpl = async () => new Response('nope', { status: 503 })
   await assert.rejects(

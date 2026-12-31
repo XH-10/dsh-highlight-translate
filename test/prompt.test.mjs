@@ -19,6 +19,14 @@ test('Japanese with kana is not treated as Chinese', () => {
   assert.equal(targetLanguage('こんにちは世界'), 'zh')
 })
 
+test('an explicit target language overrides automatic direction', () => {
+  assert.equal(targetLanguage('hello', 'auto'), 'zh')
+  assert.equal(targetLanguage('你好', 'auto'), 'en')
+  assert.equal(targetLanguage('hello', 'ja'), 'ja')
+  assert.equal(targetLanguage('你好', 'en'), 'en')
+  assert.equal(targetLanguage('hello', 'not-a-language'), 'zh')
+})
+
 test('only English words and short phrases qualify for a contextual explanation', () => {
   assert.equal(needsExplanation('bank', 'zh'), true)
   assert.equal(needsExplanation('in the loop', 'zh'), true)
@@ -48,4 +56,7 @@ test('context is included only when a contextual explanation is requested', () =
 test('target language appears in the literal translation instruction', () => {
   const en = buildModelRequest({ text: '你好', context: '', target: 'en', explain: false })
   assert.match(en.system, /English/)
+  const ja = buildModelRequest({ text: 'hello', context: '', target: 'ja', explain: false })
+  assert.match(ja.system, /Japanese/)
+  assert.doesNotMatch(ja.system, /Simplified Chinese/)
 })
