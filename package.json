@@ -1,6 +1,6 @@
 {
   "name": "dsh-highlight-translate",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Highlight Translate — select-to-translate for DeepSeek Harness: context-aware model translation or machine translation.",
   "type": "module",
   "license": "MIT",
