@@ -10,7 +10,7 @@ const plugin = definition.factory(name => {
   throw new Error(`unexpected require: ${name}`)
 })
 const {
-  splitSections, contextWindow, panelPlacement, triggerPlacement,
+  splitSections, copyPlainText, contextWindow, panelPlacement, triggerPlacement,
   normalizeModel, modelKey, parseModelValue, findCatalogModel, createModelSource,
 } = plugin.__test
 
@@ -36,6 +36,26 @@ test('the model answer is split at the first blank line', () => {
   assert.deepEqual(splitSections('第一段\n第二段'), { translation: '第一段\n第二段', explanation: '' })
   assert.deepEqual(splitSections('  仅译文  '), { translation: '仅译文', explanation: '' })
   assert.deepEqual(splitSections(''), { translation: '', explanation: '' })
+})
+
+test('copyPlainText uses the Clipboard API and reports failures', async () => {
+  let copied = ''
+  const clipboard = { writeText: async text => { copied = text } }
+  assert.equal(await copyPlainText('译文', clipboard, null), true)
+  assert.equal(copied, '译文')
+  assert.equal(await copyPlainText('译文', { writeText: async () => { throw new Error('blocked') } }, null), false)
+  let appended = 0
+  let removed = 0
+  const field = { style: {}, setAttribute() {}, focus() {}, select() {}, remove() { removed += 1 } }
+  const documentRef = {
+    body: { appendChild() { appended += 1 } },
+    activeElement: null,
+    createElement(tag) { assert.equal(tag, 'textarea'); return field },
+    execCommand(command) { assert.equal(command, 'copy'); return true },
+  }
+  assert.equal(await copyPlainText('译文', null, documentRef), true)
+  assert.equal(appended, 1)
+  assert.equal(removed, 1)
 })
 
 test('the context window is capped and keeps the selection', () => {

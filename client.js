@@ -62,6 +62,9 @@ window.__ModuleLoader__.load({
       'selection.action': 'Translate',
       'panel.label': 'Translation',
       'close': 'Close',
+      'copy': 'Copy translation',
+      'copied': 'Copied',
+      'copyFailed': 'Copy failed',
       'retry': 'Retry',
       'loading': 'Translating',
       'error.failed': 'Translation failed',
@@ -102,6 +105,9 @@ window.__ModuleLoader__.load({
       'selection.action': '翻译',
       'panel.label': '翻译',
       'close': '关闭',
+      'copy': '复制译文',
+      'copied': '已复制',
+      'copyFailed': '复制失败',
       'retry': '重试',
       'loading': '正在翻译',
       'error.failed': '翻译失败',
@@ -119,9 +125,13 @@ window.__ModuleLoader__.load({
       .ht-panel{position:fixed;pointer-events:auto;box-sizing:border-box;padding:16px 18px;overflow-y:auto;overscroll-behavior:contain;border:0.5px solid var(--dsw-alias-border-l2,rgba(0,0,0,.12));border-radius:14px;background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dsw-alias-label-primary,#1f2328);box-shadow:var(--dsw-elevation-prominent,0 12px 32px rgba(0,0,0,.18));animation:ht-in .12s ease-out;}
       .ht-panel:focus{outline:none;}
       @keyframes ht-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
-      .ht-close{position:absolute;top:8px;right:8px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--dsw-alias-label-tertiary,#8a8f9a);cursor:pointer;}
-      .ht-close:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.05));color:var(--dsw-alias-label-primary,#1f2328);}
-      .ht-body,.ht-error-body{padding-right:18px;}
+      .ht-panel-actions{position:absolute;top:8px;right:8px;z-index:1;display:flex;align-items:center;gap:2px;}
+      .ht-close,.ht-copy{display:flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--dsw-alias-label-tertiary,#8a8f9a);cursor:pointer;}
+      .ht-close:hover,.ht-copy:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.05));color:var(--dsw-alias-label-primary,#1f2328);}
+      .ht-copy[data-state=copied]{color:var(--dsw-alias-state-business-primary,#2f6fed);}
+      .ht-body{padding-right:48px;}
+      .ht-error-body{padding-right:18px;}
+      .ht-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
       .ht-translation{margin:0;font-size:16px;line-height:1.65;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere;}
       .ht-explanation{margin-top:12px;padding-top:12px;border-top:0.5px solid var(--dsw-alias-border-l2,rgba(0,0,0,.1));}
       .ht-explanation p{margin:0;font-size:14.5px;line-height:1.7;color:var(--dsw-alias-label-secondary,#4b5563);white-space:pre-wrap;overflow-wrap:anywhere;}
@@ -148,7 +158,7 @@ window.__ModuleLoader__.load({
       .ht-segment{display:inline-flex;align-items:center;gap:2px;padding:2px;border:0.5px solid var(--dsw-alias-border-l3,rgba(0,0,0,.14));border-radius:9px;background:var(--dsw-alias-bg-layer-3,var(--dsw-alias-bg-module-platform,#f1f3f5));}
       .ht-segment-btn{appearance:none;border:0;padding:4px 12px;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary,#5b6470);font:inherit;font-size:13px;line-height:20px;white-space:nowrap;cursor:pointer;}
       .ht-segment-btn[aria-pressed="true"]{background:var(--dsw-alias-bg-overlay,var(--dsw-alias-bg-layer-1,#fff));color:var(--dsw-alias-label-primary,#1f2328);font-weight:500;box-shadow:0 0.5px 2px rgba(0,0,0,.12);}
-      .ht-segment-btn:focus-visible,.ht-info-btn:focus-visible,.ht-select:focus-visible,.ht-switch:focus-visible,.ht-close:focus-visible,.ht-retry:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#2f6fed));outline-offset:2px;}
+      .ht-segment-btn:focus-visible,.ht-info-btn:focus-visible,.ht-select:focus-visible,.ht-switch:focus-visible,.ht-close:focus-visible,.ht-copy:focus-visible,.ht-retry:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#2f6fed));outline-offset:2px;}
       .ht-select-wrap{position:relative;display:inline-flex;align-items:center;flex:0 1 auto;min-width:0;}
       .ht-select{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:280px;max-width:100%;height:34px;padding:0 32px 0 12px;border:0.5px solid var(--dsw-alias-border-l3,rgba(0,0,0,.14));border-radius:9px;background:var(--dsw-alias-bg-layer-3,var(--dsw-alias-bg-module-platform,#f3f4f6));color:var(--dsw-alias-label-primary,#1f2328);font:inherit;font-size:13px;line-height:20px;text-overflow:ellipsis;cursor:pointer;}
       .ht-select:hover{background:var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-4,#eceef1));}
@@ -171,6 +181,37 @@ window.__ModuleLoader__.load({
       }
     }
 
+    async function copyPlainText(text, clipboard = globalThis.navigator?.clipboard, documentRef = globalThis.document) {
+      if (clipboard !== null && clipboard !== undefined && typeof clipboard.writeText === 'function') {
+        try {
+          await clipboard.writeText(text)
+          return true
+        } catch {}
+      }
+      if (documentRef === null || documentRef === undefined || documentRef.body === null || documentRef.body === undefined) return false
+      if (typeof documentRef.createElement !== 'function' || typeof documentRef.execCommand !== 'function') return false
+      const field = documentRef.createElement('textarea')
+      if (field === null || field === undefined || field.style === null || field.style === undefined) return false
+      field.value = text
+      field.setAttribute('readonly', '')
+      field.setAttribute('data-ht-ui', '')
+      field.style.position = 'fixed'
+      field.style.left = '-9999px'
+      field.style.top = '0'
+      documentRef.body.appendChild(field)
+      const previousFocus = documentRef.activeElement
+      let copied = false
+      try {
+        field.focus()
+        field.select()
+        copied = documentRef.execCommand('copy') === true
+      } catch {}
+      field.remove()
+      if (previousFocus !== null && previousFocus !== undefined && typeof previousFocus.focus === 'function') {
+        try { previousFocus.focus({ preventScroll: true }) } catch {}
+      }
+      return copied
+    }
     function contextWindow(full, selected, max = MAX_CONTEXT) {
       const clean = full.replace(/\u00a0/g, ' ').trim()
       if (clean.length <= max) return clean
@@ -864,6 +905,17 @@ window.__ModuleLoader__.load({
         h('path', { d: 'M3 3l8 8M11 3l-8 8', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' }))
     }
 
+    function CopyGlyph() {
+      return h('svg', { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
+        h('rect', { x: 5.5, y: 5.5, width: 8.5, height: 8.5, rx: 1.8, stroke: 'currentColor', strokeWidth: 1.3 }),
+        h('path', { d: 'M10.5 5.5V4.3A1.8 1.8 0 0 0 8.7 2.5H4.3A1.8 1.8 0 0 0 2.5 4.3v4.4a1.8 1.8 0 0 0 1.8 1.8h1.2', stroke: 'currentColor', strokeWidth: 1.3, strokeLinecap: 'round' }))
+    }
+
+    function CheckGlyph() {
+      return h('svg', { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
+        h('path', { d: 'M3 8.5 6.4 11.9 13 4.9', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }))
+    }
+
     function InfoGlyph() {
       return h('svg', { width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
         h('circle', { cx: 8, cy: 8, r: 6.25, stroke: 'currentColor', strokeWidth: 1.5 }),
@@ -905,8 +957,37 @@ window.__ModuleLoader__.load({
         if (panelRef.current !== null) panelRef.current.focus({ preventScroll: true })
       }, [])
       const parts = splitSections(state.output)
+      const [copyState, setCopyState] = React.useState('idle')
+      const copyTimer = React.useRef(null)
+      const translation = parts.translation
+      const canCopy = state.status === 'done' && translation !== ''
+      React.useEffect(() => {
+        setCopyState('idle')
+        if (copyTimer.current !== null) {
+          clearTimeout(copyTimer.current)
+          copyTimer.current = null
+        }
+      }, [translation])
+      React.useEffect(() => () => {
+        if (copyTimer.current !== null) clearTimeout(copyTimer.current)
+      }, [])
       const loading = state.status === 'loading'
       const empty = parts.translation === '' && parts.explanation === ''
+      const copyLabel = copyState === 'copied' ? t('copied') : copyState === 'failed' ? t('copyFailed') : t('copy')
+      const copyTranslation = (event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        if (!canCopy) return
+        const settle = (ok) => {
+          setCopyState(ok ? 'copied' : 'failed')
+          if (copyTimer.current !== null) clearTimeout(copyTimer.current)
+          copyTimer.current = setTimeout(() => {
+            copyTimer.current = null
+            setCopyState('idle')
+          }, 1600)
+        }
+        void copyPlainText(translation).then(settle, () => settle(false))
+      }
       const style = {
         left: state.panel.left + 'px',
         width: state.panel.width + 'px',
@@ -937,11 +1018,20 @@ window.__ModuleLoader__.load({
         ref: panelRef, className: 'ht-panel', 'data-ht-ui': '',
         role: 'dialog', 'aria-label': t('panel.label'), tabIndex: -1, style,
       },
-        h('button', {
-          type: 'button', className: 'ht-close', 'aria-label': t('close'), title: t('close'),
-          onPointerDown: keep,
-          onClick: (event) => { event.preventDefault(); event.stopPropagation(); controller.close() },
-        }, h(CloseGlyph)),
+        h('div', { className: 'ht-panel-actions' },
+          canCopy ? h('button', {
+            type: 'button', className: 'ht-copy', 'data-state': copyState,
+            'aria-label': copyLabel, title: copyLabel,
+            onPointerDown: keep,
+            onClick: copyTranslation,
+          }, copyState === 'copied' ? h(CheckGlyph) : h(CopyGlyph)) : null,
+          h('button', {
+            type: 'button', className: 'ht-close', 'aria-label': t('close'), title: t('close'),
+            onPointerDown: keep,
+            onClick: (event) => { event.preventDefault(); event.stopPropagation(); controller.close() },
+          }, h(CloseGlyph))),
+        h('span', { className: 'ht-sr-only', role: 'status', 'aria-live': 'polite' },
+          copyState === 'copied' ? t('copied') : copyState === 'failed' ? t('copyFailed') : ''),
         content)
     }
 
@@ -1137,7 +1227,7 @@ window.__ModuleLoader__.load({
       inject: ['slots', 'locale'],
       apply,
       __test: {
-        splitSections, contextWindow, panelPlacement, triggerPlacement,
+        splitSections, copyPlainText, contextWindow, panelPlacement, triggerPlacement,
         normalizeModel, modelKey, parseModelValue, findCatalogModel, createModelSource,
       },
     }
